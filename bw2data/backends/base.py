@@ -138,8 +138,8 @@ def get_biosphere_qs(database_name: str) -> Iterable:
         )
         .where(
             (ExchangeDataset.output_database == database_name)
-            & (ExchangeDataset.type << labels.biosphere_edge_types)
-            & (Target.type << labels.process_node_types)
+            & (labels.biosphere_edge_types << ExchangeDataset.type)
+            & (labels.process_node_types << Target.type)
         )
         .tuples()
         .iterator()
