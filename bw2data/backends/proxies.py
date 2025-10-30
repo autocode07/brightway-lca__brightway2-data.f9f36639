@@ -304,63 +304,6 @@ class Activity(ActivityProxyBase):
         self._document.delete_instance(signal=signal)
         self = None
 
-    def save(self, signal: bool = True, data_already_set: bool = False, force_insert: bool = False):
-        """
-        Saves the current activity to the database after performing various checks.
-        This method validates the activity, updates the database status, and handles
-        geographical and indexing updates. It raises an error if the activity is
-        not valid and updates relevant data in the database.
-
-        Raises
-        ------
-        ValidityError
-            If the activity is not valid, an error is raised detailing the reasons.
-
-        Notes
-        -----
-        The method performs the following operations:
-        - Checks if the activity is valid.
-        - Marks the database as 'dirty', indicating changes.
-        - Checks for type and key validity of the activity.
-        - Updates the activity's associated document in the database.
-        - Updates the geographical mapping if needed.
-        - Updates the index if the database is searchable.
-
-        Examples
-        --------
-        >>> activity.save()
-
-        Saves the activity if it's valid, otherwise raises ValidityError.
-        """
-        from bw2data import Database
-
-        if not data_already_set and not self.valid():
-            raise ValidityError(
-                "This activity can't be saved for the "
-                + "following reasons\n\t* "
-                + "\n\t* ".join(self.valid(why=True)[1])
-            )
-
-        databases.set_dirty(self["database"])
-
-        if not data_already_set:
-            check_activity_type(self._data.get("type"))
-            check_activity_keys(self)
-
-            for key, value in dict_as_activitydataset(self._data).items():
-                # ID value is either already in `._document` (update) or will be created by
-                # `SnowflakeIDBaseClass.save()`.
-                if key != "id":
-                    setattr(self._document, key, value)
-
-        self._document.save(signal=signal, force_insert=force_insert)
-
-        if self.get("location") and self["location"] not in geomapping:
-            geomapping.add([self["location"]])
-
-        if databases[self["database"]].get("searchable", True):
-            IndexManager(Database(self["database"]).filename).update_dataset(self._data)
-
     def _change_code(self, new_code: str, signal: bool = True):
         if self["code"] == new_code:
             return
@@ -499,9 +442,6 @@ class Activity(ActivityProxyBase):
                     len(candidates)
                 )
             )
-
-    def producers(self):
-        return self.production()
 
     def substitution(self, exchanges_class=Exchanges):
         return exchanges_class(
