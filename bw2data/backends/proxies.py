@@ -191,7 +191,7 @@ class Exchanges(Iterable):
         return df
 
 
-class Activity(ActivityProxyBase):
+class Activity():
     ORMDataset: TypeAlias = ActivityDataset
 
     def __init__(self, document=None, **kwargs):
