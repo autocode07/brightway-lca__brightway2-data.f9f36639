@@ -101,7 +101,6 @@ def open(filename, mode, *args, **kwargs):
     if mode[0] not in "wxa" or len(mode) > 1 and mode[1] == "+":
         raise ValueError("invalid mode: '{}'".format(mode))
     f = _tempfile(filename, mode, *args, **kwargs)
-    _discard = [False]
     try:
         if mode[0] == "a":
             try:
@@ -113,8 +112,6 @@ def open(filename, mode, *args, **kwargs):
 
         def discard(self, _discard=_discard):
             _discard[0] = True
-
-        f.discard = types.MethodType(discard, f)
         yield f
     finally:
         f.close()
